@@ -28,6 +28,7 @@ export default function RegisterPage() {
       }
     } catch {
       toast.error("Registration failed. Please try again.");
+      console.log(import.meta.env.VITE_BACKEND_URL);
     } finally {
       setLoading(false);
     }
