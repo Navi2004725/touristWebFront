@@ -11,7 +11,7 @@ export function resolveImageUrl(url) {
   }
 
   const normalizedPath = value.startsWith("/") ? value : `/${value}`;
-  return `http://localhost:8080${encodeURI(normalizedPath)}`;
+  return import.meta.env.VITE_BACKEND_URL + `${encodeURI(normalizedPath)}`;
 }
 
 export default function SafeImage({ src, alt, className = "", fallbackClassName = "", fallbackText = "No image", onError, ...props }) {

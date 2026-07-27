@@ -38,7 +38,7 @@ export default function AdminPage() {
       return;
     }
     axios
-      .get("http://localhost:8080/user", { headers: { Authorization: `Bearer ${token}` } })
+      .get(import.meta.env.VITE_BACKEND_URL + "/user", { headers: { Authorization: `Bearer ${token}` } })
       .then((res) => {
         if (res.data.role === "admin") setIsAdmin(true);
         else {

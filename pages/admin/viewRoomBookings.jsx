@@ -13,15 +13,21 @@ export default function ViewRoomBookings() {
 
   useEffect(() => {
     axios
-      .get("http://localhost:8080/booking/", { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } })
-      .then((res) => { setBookings(res.data); setLoading(false); })
-      .catch(() => { toast.error("Failed to fetch bookings"); setLoading(false); });
+      .get(import.meta.env.VITE_BACKEND_URL + "/booking/", { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } })
+      .then((res) => {
+        setBookings(res.data);
+        setLoading(false);
+      })
+      .catch(() => {
+        toast.error("Failed to fetch bookings");
+        setLoading(false);
+      });
   }, []);
 
   async function handleDelete(bookingId) {
     if (!window.confirm("Delete this booking?")) return;
     try {
-      await axios.delete(`http://localhost:8080/booking/delete/${bookingId}`);
+      await axios.delete(import.meta.env.VITE_BACKEND_URL + `/booking/delete/${bookingId}`);
       toast.success("Booking deleted");
       setBookings((prev) => prev.filter((b) => b.bookingId !== bookingId));
     } catch {
@@ -32,7 +38,9 @@ export default function ViewRoomBookings() {
   return (
     <div>
       <div className="mb-8">
-        <button onClick={() => navigate("/admin/bookings")} className="text-sm text-brand-600 hover:text-brand-700 mb-1 cursor-pointer">&larr; Back to Bookings</button>
+        <button onClick={() => navigate("/admin/bookings")} className="text-sm text-brand-600 hover:text-brand-700 mb-1 cursor-pointer">
+          &larr; Back to Bookings
+        </button>
         <h1 className="font-display text-2xl md:text-3xl font-bold text-slate-900">Room Bookings</h1>
         <p className="text-slate-500 mt-1">{bookings.length} total bookings</p>
       </div>
@@ -70,7 +78,10 @@ export default function ViewRoomBookings() {
                     <td className="px-5 py-4 text-slate-500 hidden lg:table-cell">{booking.hotelId}</td>
                     <td className="px-5 py-4 text-slate-500 hidden lg:table-cell">{booking.roomId}</td>
                     <td className="px-5 py-4">
-                      <button onClick={() => handleDelete(booking.bookingId)} className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer" title="Delete booking">
+                      <button
+                        onClick={() => handleDelete(booking.bookingId)}
+                        className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer"
+                        title="Delete booking">
                         <RiDeleteBin6Line />
                       </button>
                     </td>

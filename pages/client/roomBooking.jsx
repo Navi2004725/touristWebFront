@@ -29,7 +29,7 @@ export default function RoomBookingPage() {
 
   useEffect(() => {
     setLoading(true);
-    const url = query === "" ? "http://localhost:8080/hotels/" : `http://localhost:8080/hotels/search/${query}`;
+    const url = query === "" ? import.meta.env.VITE_BACKEND_URL + "/hotels/" : import.meta.env.VITE_BACKEND_URL + `/hotels/search/${query}`;
     axios
       .get(url)
       .then((res) => {
@@ -48,9 +48,7 @@ export default function RoomBookingPage() {
     if (!images || images.length === 0) return;
     setCurrentImageIndex((prev) => {
       const currentIndex = prev[hotelId] || 0;
-      const nextIndex = direction === "next"
-        ? (currentIndex + 1 < images.length ? currentIndex + 1 : 0)
-        : (currentIndex - 1 >= 0 ? currentIndex - 1 : images.length - 1);
+      const nextIndex = direction === "next" ? (currentIndex + 1 < images.length ? currentIndex + 1 : 0) : currentIndex - 1 >= 0 ? currentIndex - 1 : images.length - 1;
       return { ...prev, [hotelId]: nextIndex };
     });
   };
@@ -62,11 +60,7 @@ export default function RoomBookingPage() {
   return (
     <div>
       <PageHeader title="Find Your Perfect Stay" subtitle="Browse handpicked hotels across Sri Lanka">
-        <SearchInput
-          placeholder="Search by location or hotel name..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
+        <SearchInput placeholder="Search by location or hotel name..." value={query} onChange={(e) => setQuery(e.target.value)} />
       </PageHeader>
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">

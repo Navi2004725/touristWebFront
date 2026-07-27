@@ -19,16 +19,22 @@ export default function HotelsPage() {
 
   useEffect(() => {
     axios
-      .get("http://localhost:8080/hotels/")
-      .then((res) => { setHotels(res.data); setLoading(false); })
-      .catch(() => { toast.error("Failed to fetch hotels"); setLoading(false); });
+      .get(import.meta.env.VITE_BACKEND_URL + "/hotels/")
+      .then((res) => {
+        setHotels(res.data);
+        setLoading(false);
+      })
+      .catch(() => {
+        toast.error("Failed to fetch hotels");
+        setLoading(false);
+      });
   }, []);
 
   async function deleteController(hotelId, e) {
     e.stopPropagation();
     if (!window.confirm("Delete this hotel?")) return;
     try {
-      await axios.delete(`http://localhost:8080/hotels/delete/${hotelId}`, {
+      await axios.delete(import.meta.env.VITE_BACKEND_URL + `/hotels/delete/${hotelId}`, {
         headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
       });
       toast.success("Hotel deleted");
@@ -55,7 +61,9 @@ export default function HotelsPage() {
       ) : hotels.length === 0 ? (
         <div className="text-center py-16 bg-white rounded-2xl border border-slate-100">
           <p className="text-slate-500">No hotels yet. Add your first hotel to get started.</p>
-          <Button variant="primary" className="mt-4" onClick={() => navigate("/admin/hotels/addHotels")}>Add Hotel</Button>
+          <Button variant="primary" className="mt-4" onClick={() => navigate("/admin/hotels/addHotels")}>
+            Add Hotel
+          </Button>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -69,7 +77,14 @@ export default function HotelsPage() {
                 <div className="flex flex-col sm:flex-row">
                   <div className="sm:w-40 h-36 sm:h-auto shrink-0 bg-slate-100">
                     {imgUrl ? (
-                      <img src={imgUrl} alt={hotel.hotelName} className="w-full h-full object-cover" onError={(e) => { e.target.style.display = "none"; }} />
+                      <img
+                        src={imgUrl}
+                        alt={hotel.hotelName}
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          e.target.style.display = "none";
+                        }}
+                      />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-slate-400 text-sm">No image</div>
                     )}
@@ -78,11 +93,25 @@ export default function HotelsPage() {
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <h3 className="font-semibold text-lg text-slate-900 group-hover:text-brand-700 transition-colors">{hotel.hotelName}</h3>
-                        <p className="flex items-center gap-1 text-sm text-slate-500 mt-1"><IoLocationOutline className="shrink-0" />{hotel.hotelAddress}</p>
+                        <p className="flex items-center gap-1 text-sm text-slate-500 mt-1">
+                          <IoLocationOutline className="shrink-0" />
+                          {hotel.hotelAddress}
+                        </p>
                       </div>
                       <div className="flex gap-1 shrink-0">
-                        <button onClick={(e) => { e.stopPropagation(); navigate("/admin/hotels/updateHotels", { state: { hotel } }); }} className="p-2 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition-colors cursor-pointer"><FaEdit /></button>
-                        <button onClick={(e) => deleteController(hotel.hotelId, e)} className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"><RiDeleteBin6Line /></button>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate("/admin/hotels/updateHotels", { state: { hotel } });
+                          }}
+                          className="p-2 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition-colors cursor-pointer">
+                          <FaEdit />
+                        </button>
+                        <button
+                          onClick={(e) => deleteController(hotel.hotelId, e)}
+                          className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer">
+                          <RiDeleteBin6Line />
+                        </button>
                       </div>
                     </div>
                     <div className="mt-3 flex flex-wrap items-center gap-2">

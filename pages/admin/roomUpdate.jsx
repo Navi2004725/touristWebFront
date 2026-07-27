@@ -25,24 +25,35 @@ export default function RoomUpdate() {
     return (
       <div className="text-center py-16">
         <p className="text-slate-500">No room selected.</p>
-        <Button variant="primary" className="mt-4" onClick={() => navigate("/admin/hotels")}>Back to Hotels</Button>
+        <Button variant="primary" className="mt-4" onClick={() => navigate("/admin/hotels")}>
+          Back to Hotels
+        </Button>
       </div>
     );
   }
 
   async function handleUpdate() {
     try {
-      await axios.put(`http://localhost:8080/rooms/update/${roomData.roomId}`, {
-        roomNumber, roomType, capacity, pricePerNight: price, available,
-        description: roomDescription, hotel: { hotelId },
-      }, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
+      await axios.put(
+        import.meta.env.VITE_BACKEND_URL + `/rooms/update/${roomData.roomId}`,
+        {
+          roomNumber,
+          roomType,
+          capacity,
+          pricePerNight: price,
+          available,
+          description: roomDescription,
+          hotel: { hotelId },
+        },
+        { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } },
+      );
       toast.success("Room updated successfully");
 
       if (roomImages?.length > 0) {
         for (const file of Array.from(roomImages)) {
           const formData = new FormData();
           formData.append("file", file);
-          await axios.post(`http://localhost:8080/rooms/${roomData.roomId}/uploadImage`, formData, {
+          await axios.post(import.meta.env.VITE_BACKEND_URL + `/rooms/${roomData.roomId}/uploadImage`, formData, {
             headers: { Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "multipart/form-data" },
           });
         }
@@ -56,7 +67,9 @@ export default function RoomUpdate() {
   return (
     <div>
       <div className="mb-8">
-        <button onClick={() => navigate("/admin/rooms", { state: { hotelId } })} className="text-sm text-brand-600 hover:text-brand-700 mb-1 cursor-pointer">&larr; Back to Rooms</button>
+        <button onClick={() => navigate("/admin/rooms", { state: { hotelId } })} className="text-sm text-brand-600 hover:text-brand-700 mb-1 cursor-pointer">
+          &larr; Back to Rooms
+        </button>
         <h1 className="font-display text-2xl md:text-3xl font-bold text-slate-900">Update Room</h1>
       </div>
 
@@ -86,10 +99,18 @@ export default function RoomUpdate() {
 
         <div>
           <label className="text-sm font-medium text-slate-700">Upload New Images</label>
-          <input type="file" multiple accept="image/*" onChange={(e) => setRoomImages(e.target.files)} className="mt-1.5 w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-brand-50 file:text-brand-700 file:font-medium hover:file:bg-brand-100" />
+          <input
+            type="file"
+            multiple
+            accept="image/*"
+            onChange={(e) => setRoomImages(e.target.files)}
+            className="mt-1.5 w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-brand-50 file:text-brand-700 file:font-medium hover:file:bg-brand-100"
+          />
         </div>
 
-        <Button variant="primary" size="lg" className="w-full" onClick={handleUpdate}>Save Changes</Button>
+        <Button variant="primary" size="lg" className="w-full" onClick={handleUpdate}>
+          Save Changes
+        </Button>
       </div>
     </div>
   );

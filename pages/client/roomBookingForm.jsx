@@ -26,7 +26,9 @@ export default function RoomBookingForm() {
     return (
       <div className="text-center py-20">
         <p className="text-slate-500">No room selected.</p>
-        <Button variant="primary" className="mt-4" onClick={() => navigate("/accomodations")}>Back to Hotels</Button>
+        <Button variant="primary" className="mt-4" onClick={() => navigate("/accomodations")}>
+          Back to Hotels
+        </Button>
       </div>
     );
   }
@@ -41,30 +43,47 @@ export default function RoomBookingForm() {
     }
     setSubmitting(true);
     try {
-      const bookingRes = await axios.post("http://localhost:8080/booking/create", {
-        name, email, phoneNumber: phone, booked_date: date,
-        roomId: roomData.roomId, hotelId,
+      const bookingRes = await axios.post(import.meta.env.VITE_BACKEND_URL + "/booking/create", {
+        name,
+        email,
+        phoneNumber: phone,
+        booked_date: date,
+        roomId: roomData.roomId,
+        hotelId,
       });
       const bookingIdValue = bookingRes.data?.bookingId;
       if (!bookingIdValue) throw new Error("Booking ID not returned");
 
-      await axios.put(`http://localhost:8080/rooms/update/${roomData.roomId}`, {
-        roomNumber: roomData.roomNumber, roomType: roomData.roomType,
-        capacity: roomData.capacity, pricePerNight: roomData.pricePerNight,
-        available: false, description: roomData.description,
-        hotel: { hotelId },
-      }, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
+      await axios.put(
+        import.meta.env.VITE_BACKEND_URL + `/rooms/update/${roomData.roomId}`,
+        {
+          roomNumber: roomData.roomNumber,
+          roomType: roomData.roomType,
+          capacity: roomData.capacity,
+          pricePerNight: roomData.pricePerNight,
+          available: false,
+          description: roomData.description,
+          hotel: { hotelId },
+        },
+        { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } },
+      );
 
-      const userRes = await axios.get("http://localhost:8080/user", {
+      const userRes = await axios.get(import.meta.env.VITE_BACKEND_URL + "/user", {
         headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
       });
       const userIdValue = userRes.data?.id;
       if (!userIdValue) throw new Error("User ID not returned");
 
-      await axios.post("http://localhost:8080/payment/rooms/create", {
-        userId: userIdValue, amount: bookingfee,
-        paymentPurpose: "room booking", bookingId: bookingIdValue,
-      }, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
+      await axios.post(
+        import.meta.env.VITE_BACKEND_URL + "/payment/rooms/create",
+        {
+          userId: userIdValue,
+          amount: bookingfee,
+          paymentPurpose: "room booking",
+          bookingId: bookingIdValue,
+        },
+        { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } },
+      );
 
       toast.success("Booking confirmed! Enjoy your stay.");
       navigate("/accomodations");
@@ -86,7 +105,9 @@ export default function RoomBookingForm() {
               <p className="text-sm text-brand-600 font-medium">Price per night</p>
               <p className="text-xl font-bold text-brand-800">LKR {pricePerNight.toLocaleString()}</p>
             </div>
-            <Badge variant="info">{days} night{days > 1 ? "s" : ""}</Badge>
+            <Badge variant="info">
+              {days} night{days > 1 ? "s" : ""}
+            </Badge>
           </div>
 
           <div className="p-6 md:p-8 space-y-5">
@@ -99,11 +120,17 @@ export default function RoomBookingForm() {
               <p className="text-sm font-medium text-slate-700 mb-3">Number of nights</p>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
-                  <button type="button" onClick={() => days > 1 ? setDays(days - 1) : toast.error("Minimum 1 night")} className="text-brand-600 hover:text-brand-800 cursor-pointer">
+                  <button
+                    type="button"
+                    onClick={() => (days > 1 ? setDays(days - 1) : toast.error("Minimum 1 night"))}
+                    className="text-brand-600 hover:text-brand-800 cursor-pointer">
                     <AiFillMinusCircle size={28} />
                   </button>
                   <span className="text-2xl font-bold text-slate-900 w-8 text-center">{days}</span>
-                  <button type="button" onClick={() => days < 10 ? setDays(days + 1) : toast.error("Maximum 10 nights")} className="text-brand-600 hover:text-brand-800 cursor-pointer">
+                  <button
+                    type="button"
+                    onClick={() => (days < 10 ? setDays(days + 1) : toast.error("Maximum 10 nights"))}
+                    className="text-brand-600 hover:text-brand-800 cursor-pointer">
                     <FaCirclePlus size={26} />
                   </button>
                 </div>

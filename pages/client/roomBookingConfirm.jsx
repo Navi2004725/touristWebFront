@@ -43,13 +43,14 @@ export default function RoomBookingConfirmPage() {
       return;
     }
     setLoading(true);
-    const url = typequery === ""
-      ? `http://localhost:8080/rooms/hotel/${hotelId}`
-      : `http://localhost:8080/rooms/search/${hotelId}/${typequery}`;
+    const url = typequery === "" ? import.meta.env.VITE_BACKEND_URL + `/rooms/hotel/${hotelId}` : import.meta.env.VITE_BACKEND_URL + `/rooms/search/${hotelId}/${typequery}`;
 
     axios
       .get(url, { headers: { Authorization: `Bearer ${token}` } })
-      .then((res) => { setRooms(res.data); setLoading(false); })
+      .then((res) => {
+        setRooms(res.data);
+        setLoading(false);
+      })
       .catch((err) => {
         setLoading(false);
         if (err.response?.status === 403) {
@@ -67,9 +68,7 @@ export default function RoomBookingConfirmPage() {
     if (!images || images.length === 0) return;
     setCurrentImageIndex((prev) => {
       const currentIndex = prev[roomId] || 0;
-      const nextIndex = direction === "next"
-        ? (currentIndex + 1 < images.length ? currentIndex + 1 : 0)
-        : (currentIndex - 1 >= 0 ? currentIndex - 1 : images.length - 1);
+      const nextIndex = direction === "next" ? (currentIndex + 1 < images.length ? currentIndex + 1 : 0) : currentIndex - 1 >= 0 ? currentIndex - 1 : images.length - 1;
       return { ...prev, [roomId]: nextIndex };
     });
   };
@@ -78,7 +77,9 @@ export default function RoomBookingConfirmPage() {
     return (
       <div className="text-center py-20">
         <p className="text-slate-500">No hotel selected.</p>
-        <Button variant="primary" className="mt-4" onClick={() => navigate("/accomodations")}>Back to Hotels</Button>
+        <Button variant="primary" className="mt-4" onClick={() => navigate("/accomodations")}>
+          Back to Hotels
+        </Button>
       </div>
     );
   }
@@ -97,27 +98,56 @@ export default function RoomBookingConfirmPage() {
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-1">
             <div className="lg:col-span-3 relative h-64 md:h-80 lg:h-96 bg-slate-100">
               {mainHotelImage ? (
-                <SafeImage src={mainHotelImage.resolvedUrl} alt={hotelData.hotelName} className="w-full h-full object-cover" fallbackClassName="w-full h-full bg-slate-200 flex items-center justify-center text-slate-400" fallbackText="No hotel image" onError={() => setBrokenHotelImageUrls((p) => ({ ...p, [mainHotelImage.url]: true }))} />
+                <SafeImage
+                  src={mainHotelImage.resolvedUrl}
+                  alt={hotelData.hotelName}
+                  className="w-full h-full object-cover"
+                  fallbackClassName="w-full h-full bg-slate-200 flex items-center justify-center text-slate-400"
+                  fallbackText="No hotel image"
+                  onError={() => setBrokenHotelImageUrls((p) => ({ ...p, [mainHotelImage.url]: true }))}
+                />
               ) : (
                 <div className="w-full h-full bg-slate-200 flex items-center justify-center text-slate-400">No hotel image</div>
               )}
               {hotelImages.length > 1 && (
                 <>
-                  <button onClick={() => setCurrentHotelImageIndex((i) => (i - 1 + hotelImages.length) % hotelImages.length)} className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 shadow cursor-pointer"><MdNavigateBefore size={24} /></button>
-                  <button onClick={() => setCurrentHotelImageIndex((i) => (i + 1) % hotelImages.length)} className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 shadow cursor-pointer"><MdNavigateNext size={24} /></button>
+                  <button
+                    onClick={() => setCurrentHotelImageIndex((i) => (i - 1 + hotelImages.length) % hotelImages.length)}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 shadow cursor-pointer">
+                    <MdNavigateBefore size={24} />
+                  </button>
+                  <button
+                    onClick={() => setCurrentHotelImageIndex((i) => (i + 1) % hotelImages.length)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 shadow cursor-pointer">
+                    <MdNavigateNext size={24} />
+                  </button>
                 </>
               )}
             </div>
             <div className="hidden lg:flex flex-col gap-1 max-h-96 overflow-hidden">
               {hotelImages.slice(0, 4).map((img, index) => (
-                <button key={`${img.url}-${index}`} type="button" onClick={() => setCurrentHotelImageIndex(index)} className={`flex-1 overflow-hidden cursor-pointer ${currentHotelImageIndex === index ? "ring-2 ring-brand-500" : "opacity-80 hover:opacity-100"}`}>
-                  <SafeImage src={img.resolvedUrl} alt="" className="w-full h-full object-cover" fallbackClassName="w-full h-full bg-slate-200" fallbackText="" onError={() => setBrokenHotelImageUrls((p) => ({ ...p, [img.url]: true }))} />
+                <button
+                  key={`${img.url}-${index}`}
+                  type="button"
+                  onClick={() => setCurrentHotelImageIndex(index)}
+                  className={`flex-1 overflow-hidden cursor-pointer ${currentHotelImageIndex === index ? "ring-2 ring-brand-500" : "opacity-80 hover:opacity-100"}`}>
+                  <SafeImage
+                    src={img.resolvedUrl}
+                    alt=""
+                    className="w-full h-full object-cover"
+                    fallbackClassName="w-full h-full bg-slate-200"
+                    fallbackText=""
+                    onError={() => setBrokenHotelImageUrls((p) => ({ ...p, [img.url]: true }))}
+                  />
                 </button>
               ))}
             </div>
           </div>
           <div className="p-5 flex flex-wrap items-center gap-4 border-t border-slate-100">
-            <p className="flex items-center gap-2 text-slate-600"><IoLocationOutline className="text-brand-600" />{hotelData.hotelAddress}</p>
+            <p className="flex items-center gap-2 text-slate-600">
+              <IoLocationOutline className="text-brand-600" />
+              {hotelData.hotelAddress}
+            </p>
             <p className="text-slate-600 text-sm flex-1">{hotelData.description}</p>
           </div>
         </div>
@@ -144,14 +174,25 @@ export default function RoomBookingConfirmPage() {
                 <div key={room.roomId} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col md:flex-row card-hover">
                   <div className="relative w-full md:w-64 h-48 md:h-auto shrink-0 bg-slate-100">
                     {currentRoomImage ? (
-                      <SafeImage src={currentRoomImage.resolvedUrl} alt={room.roomNumber} className="w-full h-full object-cover" fallbackClassName="w-full h-full bg-slate-200 flex items-center justify-center" fallbackText="No Images" onError={() => setBrokenRoomImageUrls((p) => ({ ...p, [currentRoomImage.url]: true }))} />
+                      <SafeImage
+                        src={currentRoomImage.resolvedUrl}
+                        alt={room.roomNumber}
+                        className="w-full h-full object-cover"
+                        fallbackClassName="w-full h-full bg-slate-200 flex items-center justify-center"
+                        fallbackText="No Images"
+                        onError={() => setBrokenRoomImageUrls((p) => ({ ...p, [currentRoomImage.url]: true }))}
+                      />
                     ) : (
                       <div className="w-full h-full bg-slate-200 flex items-center justify-center text-slate-400">No Images</div>
                     )}
                     {validRoomImages.length > 1 && (
                       <div className="absolute bottom-2 right-2 flex gap-1">
-                        <button onClick={(e) => handleNextImage(room.roomId, validRoomImages, "prev", e)} className="p-1 rounded-full bg-white/90 shadow cursor-pointer"><MdNavigateBefore size={18} /></button>
-                        <button onClick={(e) => handleNextImage(room.roomId, validRoomImages, "next", e)} className="p-1 rounded-full bg-white/90 shadow cursor-pointer"><MdNavigateNext size={18} /></button>
+                        <button onClick={(e) => handleNextImage(room.roomId, validRoomImages, "prev", e)} className="p-1 rounded-full bg-white/90 shadow cursor-pointer">
+                          <MdNavigateBefore size={18} />
+                        </button>
+                        <button onClick={(e) => handleNextImage(room.roomId, validRoomImages, "next", e)} className="p-1 rounded-full bg-white/90 shadow cursor-pointer">
+                          <MdNavigateNext size={18} />
+                        </button>
                       </div>
                     )}
                   </div>
@@ -167,7 +208,12 @@ export default function RoomBookingConfirmPage() {
                       </p>
                       <p className="mt-2 text-sm text-slate-600">{room.description}</p>
                     </div>
-                    <Button variant={room.available ? "primary" : "secondary"} size="lg" className="shrink-0" disabled={!room.available} onClick={() => room.available ? navigate("/accomodations/form", { state: { room, hotelId } }) : toast.error("This room is already booked")}>
+                    <Button
+                      variant={room.available ? "primary" : "secondary"}
+                      size="lg"
+                      className="shrink-0"
+                      disabled={!room.available}
+                      onClick={() => (room.available ? navigate("/accomodations/form", { state: { room, hotelId } }) : toast.error("This room is already booked"))}>
                       Book Room
                     </Button>
                   </div>
