@@ -1,21 +1,40 @@
-import { Link, Routes, Route } from "react-router-dom";
-import ViewRoomBookings from "./viewRoomBookings";
+import { Link } from "react-router-dom";
+import { MdHotel } from "react-icons/md";
+import { FaTrain } from "react-icons/fa";
+import { MdPlace } from "react-icons/md";
+
+const bookingTypes = [
+  { to: "viewroomBookings", label: "Room Bookings", description: "View and manage hotel room reservations", icon: MdHotel, color: "bg-brand-50 text-brand-600" },
+  { to: "transportBookings", label: "Transport", description: "Train and vehicle bookings", icon: FaTrain, color: "bg-amber-50 text-amber-600", disabled: true },
+  { to: "destinationBookings", label: "Destinations", description: "Tour and destination bookings", icon: MdPlace, color: "bg-purple-50 text-purple-600", disabled: true },
+];
 
 export default function ViewBookings() {
   return (
-    <div className="w-full min-h-screen bg-red-400 flex justify-center items-center gap-5 text-center">
-      <Link to="viewroomBookings" className="w-[200px] h-[250px] bg-white rounded-4xl shadow-2xs cursor-pointer overflow-hidden ">
-        <img src="/roomBooking.jpg" alt="room" className="w-[200px] h-[150px] m-auto" />
-        <span className=" text-xl font-bold italic">Room Bookings</span>
-      </Link>
-      <Link to="transportBookings" className="w-[200px] h-[250px] bg-white rounded-4xl shadow-2xs cursor-pointer overflow-hidden">
-        <img src="/transpotation.jpg" alt="room" className="w-[200px] h-[150px] m-auto" />
-        <span className=" text-xl font-bold italic">Transport</span>
-      </Link>
-      <Link to="destinationBookings" className="w-[200px] h-[250px] bg-white rounded-4xl shadow-2xs cursor-pointer overflow-hidden">
-        <img src="/destination.jpg" alt="room" className="w-[200px] h-[150px] m-auto" />
-        <span className=" text-xl font-bold italic">Destination</span>
-      </Link>
+    <div>
+      <div className="mb-8">
+        <h1 className="font-display text-2xl md:text-3xl font-bold text-slate-900">Bookings</h1>
+        <p className="text-slate-500 mt-1">Manage all reservation types</p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {bookingTypes.map(({ to, label, description, icon: Icon, color, disabled }) => (
+          disabled ? (
+            <div key={to} className="bg-white rounded-2xl border border-slate-100 p-6 opacity-60">
+              <div className={`w-12 h-12 rounded-xl ${color} flex items-center justify-center mb-4`}><Icon size={24} /></div>
+              <h3 className="font-semibold text-slate-900">{label}</h3>
+              <p className="text-sm text-slate-500 mt-1">{description}</p>
+              <span className="inline-block mt-3 text-xs font-medium text-slate-400 bg-slate-100 px-2 py-1 rounded-full">Coming Soon</span>
+            </div>
+          ) : (
+            <Link key={to} to={to} className="bg-white rounded-2xl border border-slate-100 p-6 card-hover group">
+              <div className={`w-12 h-12 rounded-xl ${color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}><Icon size={24} /></div>
+              <h3 className="font-semibold text-slate-900 group-hover:text-brand-700 transition-colors">{label}</h3>
+              <p className="text-sm text-slate-500 mt-1">{description}</p>
+            </Link>
+          )
+        ))}
+      </div>
     </div>
   );
 }

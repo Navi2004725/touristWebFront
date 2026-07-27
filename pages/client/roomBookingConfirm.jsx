@@ -3,188 +3,180 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router-dom";
 import Loader from "../component/loader";
-import { CiSearch } from "react-icons/ci";
-import { MdNavigateNext } from "react-icons/md";
+import SafeImage, { resolveImageUrl } from "../component/safeImage";
+import { MdNavigateNext, MdNavigateBefore } from "react-icons/md";
 import { IoLocationOutline } from "react-icons/io5";
+import PageHeader from "../component/ui/PageHeader";
+import SearchInput from "../component/ui/SearchInput";
+import Badge from "../component/ui/Badge";
+import Button from "../component/ui/Button";
+import StarRating from "../component/ui/StarRating";
 
 export default function RoomBookingConfirmPage() {
   const location = useLocation();
   const hotelData = location.state?.hotel;
-  const hotelId = hotelData.hotelId;
-  const [hotelName, setHotelName] = useState(hotelData.hotelName);
+  const navigate = useNavigate();
+
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [typequery, setTypeQuery] = useState("");
-  const navigate = useNavigate();
   const [currentImageIndex, setCurrentImageIndex] = useState({});
   const [currentHotelImageIndex, setCurrentHotelImageIndex] = useState(0);
-  const [imageClicked, setImageClicked] = useState(false);
+  const [brokenHotelImageUrls, setBrokenHotelImageUrls] = useState({});
+  const [brokenRoomImageUrls, setBrokenRoomImageUrls] = useState({});
+
+  const hotelId = hotelData?.hotelId;
+
+  const getRenderableImages = (images, brokenMap) =>
+    (images || [])
+      .map((image) => {
+        const resolvedUrl = resolveImageUrl(image?.url);
+        return resolvedUrl ? { ...image, resolvedUrl } : null;
+      })
+      .filter((image) => image && !brokenMap[image.url]);
 
   useEffect(() => {
+    if (!hotelData) return;
     const token = localStorage.getItem("token");
     if (!token) {
       navigate("/login");
       return;
-    } else {
-      if (loading) {
-        if (typequery == "") {
-          axios
-            .get("http://localhost:8080/rooms/hotel/" + hotelId, {
-              headers: {
-                Authorization: `Bearer ${token}`,
-              },
-            })
-            .then((res) => {
-              setRooms(res.data);
-              setLoading(false);
-              toast.success("sucessfully fetched rooms");
-            })
-            .catch((err) => {
-              setLoading(false);
-              if (err.response && err.response.status === 403) {
-                toast.error("Session expired or access forbidden. Please login again.");
-                localStorage.removeItem("token"); // clear invalid token
-                navigate("/login"); // redirect to login page
-              } else {
-                toast.error("Error loading rooms");
-                console.log(err);
-              }
-            });
-        } else {
-          axios
-            .get(`http://localhost:8080/rooms/search/${hotelId}/${typequery}`, {
-              headers: { Authorization: `Bearer ${token}` },
-            })
-
-            .then((res) => {
-              let filtered = res.data;
-              setRooms(filtered);
-              setLoading(false);
-              toast.success("sucessfully fetched query rooms");
-            })
-            .catch((err) => {
-              console.log(err);
-              setLoading(false);
-              toast.error("Error to load query rooms");
-            });
-        }
-      }
     }
-  }, [typequery, loading]);
+    setLoading(true);
+    const url = typequery === ""
+      ? `http://localhost:8080/rooms/hotel/${hotelId}`
+      : `http://localhost:8080/rooms/search/${hotelId}/${typequery}`;
 
-  const handleNextImage = (roomId, images) => {
-    if (!images || images.length === 0) return; // no images, do nothing
+    axios
+      .get(url, { headers: { Authorization: `Bearer ${token}` } })
+      .then((res) => { setRooms(res.data); setLoading(false); })
+      .catch((err) => {
+        setLoading(false);
+        if (err.response?.status === 403) {
+          toast.error("Session expired. Please login again.");
+          localStorage.removeItem("token");
+          navigate("/login");
+        } else {
+          toast.error("Error loading rooms");
+        }
+      });
+  }, [typequery, hotelId, hotelData, navigate]);
 
+  const handleNextImage = (roomId, images, direction, e) => {
+    e?.stopPropagation();
+    if (!images || images.length === 0) return;
     setCurrentImageIndex((prev) => {
-      const currentIndex = prev[roomId] || 0; // default 0
-      const nextIndex = currentIndex + 1 < images.length ? currentIndex + 1 : 0; // loop around
+      const currentIndex = prev[roomId] || 0;
+      const nextIndex = direction === "next"
+        ? (currentIndex + 1 < images.length ? currentIndex + 1 : 0)
+        : (currentIndex - 1 >= 0 ? currentIndex - 1 : images.length - 1);
       return { ...prev, [roomId]: nextIndex };
     });
   };
 
-  function handleHotelImages(index) {
-    setCurrentHotelImageIndex(index);
-    setImageClicked(true);
+  if (!hotelData) {
+    return (
+      <div className="text-center py-20">
+        <p className="text-slate-500">No hotel selected.</p>
+        <Button variant="primary" className="mt-4" onClick={() => navigate("/accomodations")}>Back to Hotels</Button>
+      </div>
+    );
   }
 
+  const hotelImages = getRenderableImages(hotelData?.images, brokenHotelImageUrls);
+  const mainHotelImage = hotelImages.length > 0 ? hotelImages[currentHotelImageIndex % hotelImages.length] : null;
+
   return (
-    <div className="w-full min-h-screen bg-gray-900 text-white">
-      <div className="w-full h-[400px] bg-white mt-4">
-        <span className="text-black text-3xl ml-0 font-bold italic">{hotelName}</span>
-        <img src={`http://localhost:8080${encodeURI(hotelData.images[currentHotelImageIndex].url)}`} alt={hotelData.hotelName} className="w-[70%] h-[365px] ml-0" />
-        <div className="flex flex-col w-[13%] h-[365px] absolute ml-[70%] bg-red-500 top-26 overflow-hidden">
-          {hotelData.images && hotelData.images.length > 0 ? (
-            hotelData.images.map((img, index) => (
-              <img
-                key={index}
-                src={`http://localhost:8080${encodeURI(img.url)}`}
-                alt={`Thumbnail ${index}`}
-                className={`flex-1 object-cover cursor-pointer ${currentHotelImageIndex === index ? "border-4 border-black" : "border-transparent"}`}
-                onClick={() => {
-                  handleHotelImages(index);
-                }}
-              />
-            ))
-          ) : (
-            <div>No extra images</div>
-          )}
-        </div>
-        <div className="w-[250px] h-[400px] absolute right-2 top-17 bg-blue-500 text-white text-1xl ">
-          <span className="mt-70 text-2xl absolute flex ml-2">
-            <IoLocationOutline /> {hotelData.hotelAddress}
-          </span>
-        </div>
-      </div>
+    <div>
+      <PageHeader title={hotelData.hotelName} subtitle={hotelData.hotelAddress}>
+        <StarRating rating={hotelData.rating} size="lg" />
+      </PageHeader>
 
-      <div className="flex mt-8">
-        <CiSearch className="text-xl text-white absolute ml-[47%]"></CiSearch>
-        <input
-          className="text-xl text-white text-center ml-[50%] rounded-2xl border-gray-400 bg-transparent"
-          type="text"
-          placeholder="Enter room type"
-          value={typequery}
-          onChange={(e) => {
-            setTypeQuery(e.target.value);
-            setLoading(true);
-          }}
-        />
-      </div>
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6">
+        <div className="bg-white rounded-2xl shadow-lg border border-slate-100 overflow-hidden">
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-1">
+            <div className="lg:col-span-3 relative h-64 md:h-80 lg:h-96 bg-slate-100">
+              {mainHotelImage ? (
+                <SafeImage src={mainHotelImage.resolvedUrl} alt={hotelData.hotelName} className="w-full h-full object-cover" fallbackClassName="w-full h-full bg-slate-200 flex items-center justify-center text-slate-400" fallbackText="No hotel image" onError={() => setBrokenHotelImageUrls((p) => ({ ...p, [mainHotelImage.url]: true }))} />
+              ) : (
+                <div className="w-full h-full bg-slate-200 flex items-center justify-center text-slate-400">No hotel image</div>
+              )}
+              {hotelImages.length > 1 && (
+                <>
+                  <button onClick={() => setCurrentHotelImageIndex((i) => (i - 1 + hotelImages.length) % hotelImages.length)} className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 shadow cursor-pointer"><MdNavigateBefore size={24} /></button>
+                  <button onClick={() => setCurrentHotelImageIndex((i) => (i + 1) % hotelImages.length)} className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 shadow cursor-pointer"><MdNavigateNext size={24} /></button>
+                </>
+              )}
+            </div>
+            <div className="hidden lg:flex flex-col gap-1 max-h-96 overflow-hidden">
+              {hotelImages.slice(0, 4).map((img, index) => (
+                <button key={`${img.url}-${index}`} type="button" onClick={() => setCurrentHotelImageIndex(index)} className={`flex-1 overflow-hidden cursor-pointer ${currentHotelImageIndex === index ? "ring-2 ring-brand-500" : "opacity-80 hover:opacity-100"}`}>
+                  <SafeImage src={img.resolvedUrl} alt="" className="w-full h-full object-cover" fallbackClassName="w-full h-full bg-slate-200" fallbackText="" onError={() => setBrokenHotelImageUrls((p) => ({ ...p, [img.url]: true }))} />
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="p-5 flex flex-wrap items-center gap-4 border-t border-slate-100">
+            <p className="flex items-center gap-2 text-slate-600"><IoLocationOutline className="text-brand-600" />{hotelData.hotelAddress}</p>
+            <p className="text-slate-600 text-sm flex-1">{hotelData.description}</p>
+          </div>
+        </div>
+      </section>
 
-      {loading ? (
-        <Loader></Loader>
-      ) : (
-        <div className="w-[70%] min-h-screen flex flex-col gap-5 m-auto">
-          {rooms.map((room) => {
-            return (
-              <div key={room.roomId} className="w-full h-[200px] rounded-2xl shadow-2xl text-2xl bg-white text-black mt-15">
-                {room.roomImages && room.roomImages.length > 0 ? (
-                  <img
-                    src={`http://localhost:8080${encodeURI(room.roomImages[currentImageIndex[room.roomId] || 0].url)}`}
-                    alt={room.roomNumber}
-                    className="w-[150px] h-[150px] bg-gray-200 flex ml-[55%] mt-5 absolute border"
-                  />
-                ) : (
-                  <div className="w-[150px] h-[150px] bg-gray-200 flex ml-[55%] mt-5 absolute border">
-                    <span>No Images</span>
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+          <h2 className="font-display text-2xl font-bold text-slate-900">Available Rooms</h2>
+          <SearchInput placeholder="Filter by room type..." value={typequery} onChange={(e) => setTypeQuery(e.target.value)} className="max-w-sm" />
+        </div>
+
+        {loading ? (
+          <Loader message="Loading rooms..." />
+        ) : rooms.length === 0 ? (
+          <p className="text-center text-slate-500 py-12">No rooms available for this hotel.</p>
+        ) : (
+          <div className="space-y-5">
+            {rooms.map((room) => {
+              const validRoomImages = getRenderableImages(room.roomImages, brokenRoomImageUrls);
+              const currentRoomIndex = validRoomImages.length > 0 ? (currentImageIndex[room.roomId] || 0) % validRoomImages.length : 0;
+              const currentRoomImage = validRoomImages[currentRoomIndex] || null;
+
+              return (
+                <div key={room.roomId} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col md:flex-row card-hover">
+                  <div className="relative w-full md:w-64 h-48 md:h-auto shrink-0 bg-slate-100">
+                    {currentRoomImage ? (
+                      <SafeImage src={currentRoomImage.resolvedUrl} alt={room.roomNumber} className="w-full h-full object-cover" fallbackClassName="w-full h-full bg-slate-200 flex items-center justify-center" fallbackText="No Images" onError={() => setBrokenRoomImageUrls((p) => ({ ...p, [currentRoomImage.url]: true }))} />
+                    ) : (
+                      <div className="w-full h-full bg-slate-200 flex items-center justify-center text-slate-400">No Images</div>
+                    )}
+                    {validRoomImages.length > 1 && (
+                      <div className="absolute bottom-2 right-2 flex gap-1">
+                        <button onClick={(e) => handleNextImage(room.roomId, validRoomImages, "prev", e)} className="p-1 rounded-full bg-white/90 shadow cursor-pointer"><MdNavigateBefore size={18} /></button>
+                        <button onClick={(e) => handleNextImage(room.roomId, validRoomImages, "next", e)} className="p-1 rounded-full bg-white/90 shadow cursor-pointer"><MdNavigateNext size={18} /></button>
+                      </div>
+                    )}
                   </div>
-                )}
-                <button
-                  onClick={() => handleNextImage(room.roomId, room.roomImages)}
-                  className="absolute ml-[65%] mt-18 text-black  bg-gray-300 p-1 rounded-full hover:bg-gray-500">
-                  <MdNavigateNext size={24} />
-                </button>
-                <span className="text-3xl  font-bold">{room.roomNumber}</span>
-                <br />
-                <span>
-                  {"|"}
-                  {room.roomType} {" | "}
-                  {"LKR "}
-                  {room.pricePerNight.toLocaleString("en-US", { minimumFractionDigits: 2 })}
-                  {" (per night) |"}
-                </span>
-                <br />
-                <span className="text-xl italic">{room.description}</span>
-                <br />
-                <span
-                  className={
-                    room.available
-                      ? "bg-green-200 w-[300px] text-[20px] rounded-3xl px-[20px] absolute text-center"
-                      : "bg-red-200 w-[300px] rounded-3xl text-[20px]  px-[15px] absolute text-center"
-                  }>
-                  {room.available ? "Room is Available" : "Room is not available"}
-                </span>
-                <button
-                  className="w-[200px] flex absolute mt-12 ml-[35%] h-[32px] rounded-3xl justify-center bg-blue-600 shadow-2xl text-white hover:bg-blue-800 border-gray-500"
-                  onClick={() => {
-                    room.available > 0 ? navigate("/accomodations/form", { state: { room, hotelId } }) : toast.error("The room is already booked");
-                  }}>
-                  Book room
-                </button>
-              </div>
-            );
-          })}
-        </div>
-      )}
+                  <div className="flex-1 p-5 md:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                      <div className="flex items-center gap-3 flex-wrap">
+                        <h3 className="font-display text-xl font-bold text-slate-900">{room.roomNumber}</h3>
+                        <Badge variant="neutral">{room.roomType}</Badge>
+                        <Badge variant={room.available ? "success" : "danger"}>{room.available ? "Available" : "Booked"}</Badge>
+                      </div>
+                      <p className="mt-2 text-brand-700 font-semibold text-lg">
+                        LKR {room.pricePerNight.toLocaleString("en-US", { minimumFractionDigits: 2 })} <span className="text-sm text-slate-500 font-normal">/ night</span>
+                      </p>
+                      <p className="mt-2 text-sm text-slate-600">{room.description}</p>
+                    </div>
+                    <Button variant={room.available ? "primary" : "secondary"} size="lg" className="shrink-0" disabled={!room.available} onClick={() => room.available ? navigate("/accomodations/form", { state: { room, hotelId } }) : toast.error("This room is already booked")}>
+                      Book Room
+                    </Button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

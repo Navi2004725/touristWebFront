@@ -2,111 +2,143 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import Loader from "../component/loader";
-import { MdNavigateNext } from "react-icons/md";
-import { CiSearch } from "react-icons/ci";
+import SafeImage, { resolveImageUrl } from "../component/safeImage";
+import { MdNavigateNext, MdNavigateBefore } from "react-icons/md";
+import { IoLocationOutline } from "react-icons/io5";
 import { useNavigate } from "react-router-dom";
+import PageHeader from "../component/ui/PageHeader";
+import SearchInput from "../component/ui/SearchInput";
+import StarRating from "../component/ui/StarRating";
+import Badge from "../component/ui/Badge";
 
 export default function RoomBookingPage() {
   const [hotels, setHotels] = useState([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [currentImageIndex, setCurrentImageIndex] = useState({});
+  const [brokenHotelImageUrls, setBrokenHotelImageUrls] = useState({});
   const navigate = useNavigate();
 
+  const getRenderableImages = (images, brokenMap) =>
+    (images || [])
+      .map((image) => {
+        const resolvedUrl = resolveImageUrl(image?.url);
+        return resolvedUrl ? { ...image, resolvedUrl } : null;
+      })
+      .filter((image) => image && !brokenMap[image.url]);
+
   useEffect(() => {
-    if (loading) {
-      if (query == "") {
-        axios
-          .get("http://localhost:8080/hotels/")
-          .then((res) => {
-            setHotels(res.data);
-            toast.success("hotelc data fetched");
-            setLoading(false);
-          })
-          .catch((err) => {
-            console.log(err);
-            setLoading(false);
-            toast.error("Error to fetch the hotels");
-          });
-      } else {
-        axios
-          .get("http://localhost:8080/hotels/search/" + query)
-          .then((response) => {
-            setHotels(response.data);
-            toast.success("query hotel fetched");
-            setLoading(false);
-          })
-          .catch((err) => {
-            console.log(err);
-            toast.error("failed to load query hotel");
-            setLoading(false);
-          });
-      }
-    }
-  }, [query, loading]);
+    setLoading(true);
+    const url = query === "" ? "http://localhost:8080/hotels/" : `http://localhost:8080/hotels/search/${query}`;
+    axios
+      .get(url)
+      .then((res) => {
+        setHotels(res.data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.log(err);
+        setLoading(false);
+        toast.error("Failed to load hotels");
+      });
+  }, [query]);
 
-  const handleNextImage = (hotelId, images) => {
-    if (!images || images.length === 0) return; // no images, do nothing
-
+  const handleNextImage = (hotelId, images, direction, e) => {
+    e.stopPropagation();
+    if (!images || images.length === 0) return;
     setCurrentImageIndex((prev) => {
-      const currentIndex = prev[hotelId] || 0; // default 0
-      const nextIndex = currentIndex + 1 < images.length ? currentIndex + 1 : 0; // loop around
+      const currentIndex = prev[hotelId] || 0;
+      const nextIndex = direction === "next"
+        ? (currentIndex + 1 < images.length ? currentIndex + 1 : 0)
+        : (currentIndex - 1 >= 0 ? currentIndex - 1 : images.length - 1);
       return { ...prev, [hotelId]: nextIndex };
     });
   };
 
+  const handleHotelImageError = (imageUrl) => {
+    setBrokenHotelImageUrls((prev) => (prev[imageUrl] ? prev : { ...prev, [imageUrl]: true }));
+  };
+
   return (
-    <div className="w-full min-h-screen bg-gray-900 text-white">
-      <div className="flex text-2xl text-white">
-        <CiSearch className="ml-[58%] font-extrabold mt-7 absolute"></CiSearch>
-        <input
-          type="text"
-          className="rounded-3xl bg-transparent border-white text-2xl ml-[60%] mt-6"
-          placeholder=" Enter your desired place"
+    <div>
+      <PageHeader title="Find Your Perfect Stay" subtitle="Browse handpicked hotels across Sri Lanka">
+        <SearchInput
+          placeholder="Search by location or hotel name..."
           value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setLoading(true);
-          }}
+          onChange={(e) => setQuery(e.target.value)}
         />
-      </div>
+      </PageHeader>
 
-      {loading ? (
-        <Loader></Loader>
-      ) : (
-        <div className="w-full min-h-screen flex flex-col gap-6 mt-15">
-          {hotels.map((hotel) => {
-            return (
-              <div
-                key={hotel.hotelId}
-                className="flex flex-col text-xl gap-4 relative text-black w-[60%] h-[200px] bg-white shadow-2xl rounded-2xl m-auto  border-gray-400 border-2 hover:bg-gray-400 hover:text-white cursor-pointer"
-                onClick={() => navigate("/accomodations/confirm", { state: { hotel: hotel } })}>
-                {hotel.images && hotel.images.length > 0 ? (
-                  <img
-                    src={`http://localhost:8080${encodeURI(hotel.images[currentImageIndex[hotel.hotelId] || 0].url)}`}
-                    alt={hotel.hotelName}
-                    className="w-[150px] h-[150px] mt-5 ml-[77%] absolute"
-                  />
-                ) : (
-                  <div className="w-full h-40 bg-gray-200 flex items-center justify-center">
-                    <span>No Image</span>
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        {loading ? (
+          <Loader message="Finding the best stays for you..." />
+        ) : hotels.length === 0 ? (
+          <div className="text-center py-20">
+            <p className="text-slate-500 text-lg">No hotels found. Try a different search.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {hotels.map((hotel) => {
+              const validImages = getRenderableImages(hotel.images, brokenHotelImageUrls);
+              const currentIndex = validImages.length > 0 ? (currentImageIndex[hotel.hotelId] || 0) % validImages.length : 0;
+              const currentImage = validImages[currentIndex] || null;
+
+              return (
+                <div
+                  key={hotel.hotelId}
+                  className="group bg-white rounded-2xl overflow-hidden shadow-md border border-slate-100 card-hover cursor-pointer"
+                  onClick={() => navigate("/accomodations/confirm", { state: { hotel } })}>
+                  <div className="relative h-52 bg-slate-100">
+                    {currentImage ? (
+                      <SafeImage
+                        src={currentImage.resolvedUrl}
+                        alt={hotel.hotelName}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        fallbackClassName="w-full h-full bg-slate-200 flex items-center justify-center"
+                        fallbackText="No image"
+                        onError={() => handleHotelImageError(currentImage.url)}
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-slate-200 flex items-center justify-center text-slate-400">No Image</div>
+                    )}
+
+                    {validImages.length > 1 && (
+                      <>
+                        <button
+                          onClick={(e) => handleNextImage(hotel.hotelId, validImages, "prev", e)}
+                          className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-white/80 hover:bg-white shadow-sm opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                          <MdNavigateBefore size={20} />
+                        </button>
+                        <button
+                          onClick={(e) => handleNextImage(hotel.hotelId, validImages, "next", e)}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-white/80 hover:bg-white shadow-sm opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                          <MdNavigateNext size={20} />
+                        </button>
+                      </>
+                    )}
+
+                    <div className="absolute top-3 right-3">
+                      <Badge variant="info">{hotel.rooms?.length || 0} rooms</Badge>
+                    </div>
                   </div>
-                )}
 
-                <button onClick={() => handleNextImage(hotel.hotelId, hotel.images)} className="absolute top-20 right-2 bg-gray-300 p-1 rounded-full">
-                  <MdNavigateNext size={24} />
-                </button>
-                <span className="text-2xl font-bold">{hotel.hotelName}</span>
-                <span>{hotel.hotelAddress}</span>
-                <span>
-                  {"★".repeat(Math.floor(hotel.rating))} {"☆".repeat(5 - Math.floor(hotel.rating))}
-                </span>
-                <span>{hotel.description}</span>
-              </div>
-            );
-          })}
-        </div>
-      )}
+                  <div className="p-5">
+                    <h3 className="font-display text-xl font-bold text-slate-900 group-hover:text-brand-700 transition-colors">{hotel.hotelName}</h3>
+                    <p className="flex items-center gap-1.5 text-sm text-slate-500 mt-1.5">
+                      <IoLocationOutline className="shrink-0" />
+                      <span className="truncate">{hotel.hotelAddress}</span>
+                    </p>
+                    <div className="mt-3 flex items-center justify-between">
+                      <StarRating rating={hotel.rating} size="sm" />
+                    </div>
+                    <p className="mt-3 text-sm text-slate-600 line-clamp-2">{hotel.description}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

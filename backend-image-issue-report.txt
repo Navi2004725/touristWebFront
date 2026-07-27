@@ -1,0 +1,67 @@
+Backend Image Issue Report
+
+Date: 2026-07-27
+Project: touristWebFront
+
+Summary
+The accommodations pages are receiving hotel and room image data from the API, but some uploaded image URLs are not accessible in the browser. The frontend was showing "No image" / empty thumbnails because several image files returned HTTP 403 when requested directly from the backend.
+
+What was checked
+1. Hotel list API response from:
+   http://localhost:8080/hotels/
+
+2. Hotel image file access from:
+   http://localhost:8080/uploads/<file-name>
+
+Observed API shape
+- Hotel data includes an `images` array.
+- Each image object has an `imageId` and `url`.
+- Room data includes a `roomImages` array with the same structure.
+- There were no empty image objects in the API payload we checked.
+
+Important finding
+Some image URLs return 200, but several return 403.
+
+Examples
+- OK:
+  /uploads/1785141921824_hotel 1.jpg
+
+- Forbidden:
+  /uploads/1756893098824_Screenshot 2025-08-29 202103.png
+  /uploads/1757080655981_WhatsApp Image 2025-04-01 at 10.31.21_68ec2a32.jpg
+  /uploads/1785140937183_hotel 1.jpg
+  /uploads/1756989745676_download.png
+  /uploads/1785140987921_hotel 2.jpg
+  /uploads/1757020195665_Screenshot 2025-03-10 001143.png
+  /uploads/1785141028619_hotel 3.jpg
+
+Likely backend causes
+1. Static file serving is not allowing access to some uploaded files.
+2. File paths in the database may point to files that no longer exist or were not saved correctly.
+3. Upload directory permissions may be inconsistent.
+4. Security rules may block certain file names or paths.
+
+Frontend changes already made
+- Added safer image resolution and fallback handling.
+- Skips broken images after a failed load.
+- Only shows valid images in hotel thumbnails and room thumbnails.
+
+Files changed on frontend
+- pages/component/safeImage.jsx
+- pages/client/roomBooking.jsx
+- pages/client/roomBookingConfirm.jsx
+
+Recommended backend checks
+1. Confirm the upload folder is being exposed as a static resource correctly.
+2. Verify every `url` stored in the database points to an existing file.
+3. Check filesystem permissions for the upload directory.
+4. Check security config or controller rules that might block `/uploads/**`.
+5. Confirm uploaded files are saved with the exact same path format returned by the API.
+
+Expected result after backend fix
+- Hotel and room images should load normally on:
+  /accomodations
+  /accomodations/confirm
+- Thumbnails should display only real, accessible images.
+- No empty thumbnail blocks should remain unless a hotel or room truly has no images.
+

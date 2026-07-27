@@ -1,6 +1,9 @@
 import { useState } from "react";
 import DestinationPicker from "../component/locationSetter";
 import { useNavigate } from "react-router-dom";
+import Input from "../component/ui/Input";
+import Textarea from "../component/ui/Textarea";
+import Button from "../component/ui/Button";
 
 export default function HotelAdding() {
   const [hotelName, setHotelName] = useState("");
@@ -9,66 +12,48 @@ export default function HotelAdding() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [description, setDescription] = useState("");
-  const [images, setImages] = useState(null); // FIX: Initialize as null instead of empty array
+  const [images, setImages] = useState(null);
   const navigate = useNavigate();
 
-  // FIX: Handle file input change properly
-  const handleImagesChange = (e) => {
-    setImages(e.target.files);
-  };
-
   function passDatatoRooms() {
-    const hotelData = {
-      hotelName: hotelName,
-      hotelAddress: hotelAddress,
-      rating: rating,
-      email: email,
-      phone: phone,
-      description: description,
-      Hotel_images: images ? Array.from(images) : [], // FIX: Convert FileList to Array properly
-    };
-    navigate("/admin/rooms/addRooms", { state: { hotelData } });
+    navigate("/admin/rooms/addRooms", {
+      state: {
+        hotelData: {
+          hotelName, hotelAddress, rating, email, phone, description,
+          Hotel_images: images ? Array.from(images) : [],
+        },
+      },
+    });
   }
 
   return (
-    <div className="w-full h-screen bg-red-400 overflow-auto">
-      <div className="w-[50%] h-auto ml-[15%] mt-10 bg-white rounded-xl shadow-2xl flex flex-col p-6">
-        <h1 className="font-bold text-center text-3xl">Hotel Adding Form</h1>
+    <div>
+      <div className="mb-8">
+        <button onClick={() => navigate("/admin/hotels")} className="text-sm text-brand-600 hover:text-brand-700 mb-1 cursor-pointer">&larr; Back to Hotels</button>
+        <h1 className="font-display text-2xl md:text-3xl font-bold text-slate-900">Add New Hotel</h1>
+      </div>
 
-        <span>Enter hotel name</span>
-        <input type="text" placeholder="Enter hotel name" onChange={(e) => setHotelName(e.target.value)} className="border p-2 mb-2" />
-
-        <span>Enter hotel address</span>
-        {/* This input will be auto-filled from DestinationPicker */}
-        <input type="text" value={hotelAddress} placeholder="Select hotel address" readOnly className="border p-2 mb-2" />
-
-        {/* Google Maps picker */}
+      <div className="max-w-2xl bg-white rounded-2xl border border-slate-100 shadow-sm p-6 md:p-8 space-y-5">
+        <Input label="Hotel Name" id="hotelName" placeholder="Enter hotel name" value={hotelName} onChange={(e) => setHotelName(e.target.value)} />
+        <Input label="Hotel Address" id="hotelAddress" placeholder="Select on map below" value={hotelAddress} readOnly />
         <DestinationPicker onAddressSelect={setHotelAddress} />
 
-        <span>Enter hotel Rating (1-10)</span>
-        <span>Selected Rating: {rating}</span>
-        <input type="number" min={1} max={10} step={0.1} value={rating} onChange={(e) => setRating(Number(e.target.value))} className="border p-2 mb-2" />
+        <div>
+          <label className="text-sm font-medium text-slate-700">Rating (1–10): {rating}</label>
+          <input type="range" min={1} max={10} step={0.1} value={rating} onChange={(e) => setRating(Number(e.target.value))} className="w-full mt-2 accent-brand-600" />
+        </div>
 
-        <span>Enter email address</span>
-        <input type="email" placeholder="Enter email address" onChange={(e) => setEmail(e.target.value)} className="border p-2 mb-2" />
+        <Input label="Email" id="email" type="email" placeholder="hotel@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <Input label="Phone" id="phone" type="tel" placeholder="+94 XX XXX XXXX" value={phone} onChange={(e) => setPhone(e.target.value)} />
+        <Textarea label="Description" id="description" placeholder="Describe the hotel..." value={description} onChange={(e) => setDescription(e.target.value)} />
 
-        <span>Enter Phone number</span>
-        <input type="tel" placeholder="Enter phone number" onChange={(e) => setPhone(e.target.value)} className="border p-2 mb-2" />
+        <div>
+          <label className="text-sm font-medium text-slate-700">Hotel Images</label>
+          <input type="file" multiple accept="image/*" onChange={(e) => setImages(e.target.files)} className="mt-1.5 w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-brand-50 file:text-brand-700 file:font-medium hover:file:bg-brand-100" />
+          {images?.length > 0 && <p className="text-xs text-slate-500 mt-1">{images.length} file(s) selected</p>}
+        </div>
 
-        <span>Enter description</span>
-        <textarea placeholder="Enter hotel description" onChange={(e) => setDescription(e.target.value)} className="border p-2 mb-2" />
-
-        <span>Enter hotel images</span>
-        <input type="file" multiple accept="image/*" onChange={handleImagesChange} className="border p-2 mb-2" />
-
-        {/* Show selected files count */}
-        {images && images.length > 0 && <span className="text-sm text-gray-600 mb-2">{images.length} file(s) selected</span>}
-
-        <button
-          className="bg-green-600 shadow-2xl text-white border border-green-900 mt-4 p-2 rounded-xl font-bold cursor-pointer hover:bg-white hover:text-green-600 hover:border-green-600"
-          onClick={passDatatoRooms}>
-          Go to next page
-        </button>
+        <Button variant="primary" size="lg" className="w-full" onClick={passDatatoRooms}>Continue to Add Room</Button>
       </div>
     </div>
   );
