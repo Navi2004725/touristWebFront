@@ -7,29 +7,19 @@ export default function useHotelImages() {
 
   useEffect(() => {
     let isActive = true;
-    const token = localStorage.getItem("token");
-    const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
-    const endpoints = ["/hotelImages", "/hotels/hotelImages"];
 
-    const fetchImages = async () => {
-      for (const endpoint of endpoints) {
-        try {
-          const res = await axios.get(import.meta.env.VITE_BACKEND_URL + endpoint, { headers });
-          if (!isActive) return;
-          setHotelImages(Array.isArray(res.data) ? res.data : []);
-          return;
-        } catch (error) {
-          const isLastAttempt = endpoint === endpoints[endpoints.length - 1];
-          if (isLastAttempt) {
-            if (!isActive) return;
-            console.error("Failed to load hotel images", error);
-            setHotelImages([]);
-          }
-        }
-      }
-    };
-
-    fetchImages().finally(() => {
+    axios
+      .get(import.meta.env.VITE_BACKEND_URL + "/hotels/hotelImages")
+      .then((res) => {
+        if (!isActive) return;
+        setHotelImages(Array.isArray(res.data) ? res.data : []);
+      })
+      .catch((error) => {
+        if (!isActive) return;
+        console.error("Failed to load hotel images", error);
+        setHotelImages([]);
+      })
+      .finally(() => {
       if (isActive) setLoading(false);
     });
 
