@@ -24,7 +24,7 @@ export default function RegisterPage() {
       const res = await axios.post(import.meta.env.VITE_BACKEND_URL + "/", { firstName, lastName, email, password });
       if (res.status === 201) {
         toast.success("Account created!");
-        navigate("/");
+        navigate("/login");
       }
     } catch {
       toast.error("Registration failed. Please try again.");
