@@ -22,9 +22,9 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       const res = await axios.post(import.meta.env.VITE_BACKEND_URL + "/", { firstName, lastName, email, password });
-      if (res.status === 201) {
+      if (res.status >= 200 && res.status < 300) {
         toast.success("Account created!");
-        navigate("/login");
+        navigate("/login", { replace: true });
       }
     } catch {
       toast.error("Registration failed. Please try again.");
@@ -76,7 +76,7 @@ export default function RegisterPage() {
               />
             </div>
 
-            <Button variant="primary" size="lg" className="w-full mt-6" onClick={handleRegister} disabled={loading}>
+            <Button type="button" variant="primary" size="lg" className="w-full mt-6" onClick={handleRegister} disabled={loading}>
               {loading ? "Creating account..." : "Create Account"}
             </Button>
 
