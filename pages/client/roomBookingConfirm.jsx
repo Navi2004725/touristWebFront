@@ -11,6 +11,7 @@ import SearchInput from "../component/ui/SearchInput";
 import Badge from "../component/ui/Badge";
 import Button from "../component/ui/Button";
 import StarRating from "../component/ui/StarRating";
+import useHotelImages from "../component/useHotelImages";
 
 export default function RoomBookingConfirmPage() {
   const location = useLocation();
@@ -24,6 +25,7 @@ export default function RoomBookingConfirmPage() {
   const [currentHotelImageIndex, setCurrentHotelImageIndex] = useState(0);
   const [brokenHotelImageUrls, setBrokenHotelImageUrls] = useState({});
   const [brokenRoomImageUrls, setBrokenRoomImageUrls] = useState({});
+  const { getHotelImages } = useHotelImages();
 
   const hotelId = hotelData?.hotelId;
 
@@ -84,7 +86,7 @@ export default function RoomBookingConfirmPage() {
     );
   }
 
-  const hotelImages = getRenderableImages(hotelData?.images, brokenHotelImageUrls);
+  const hotelImages = getRenderableImages(getHotelImages(hotelId), brokenHotelImageUrls);
   const mainHotelImage = hotelImages.length > 0 ? hotelImages[currentHotelImageIndex % hotelImages.length] : null;
 
   return (

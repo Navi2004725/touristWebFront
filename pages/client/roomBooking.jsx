@@ -10,6 +10,7 @@ import PageHeader from "../component/ui/PageHeader";
 import SearchInput from "../component/ui/SearchInput";
 import StarRating from "../component/ui/StarRating";
 import Badge from "../component/ui/Badge";
+import useHotelImages from "../component/useHotelImages";
 
 export default function RoomBookingPage() {
   const [hotels, setHotels] = useState([]);
@@ -18,6 +19,7 @@ export default function RoomBookingPage() {
   const [currentImageIndex, setCurrentImageIndex] = useState({});
   const [brokenHotelImageUrls, setBrokenHotelImageUrls] = useState({});
   const navigate = useNavigate();
+  const { getHotelImages } = useHotelImages();
 
   const getRenderableImages = (images, brokenMap) =>
     (images || [])
@@ -73,7 +75,7 @@ export default function RoomBookingPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {hotels.map((hotel) => {
-              const validImages = getRenderableImages(hotel.images, brokenHotelImageUrls);
+              const validImages = getRenderableImages(getHotelImages(hotel.hotelId), brokenHotelImageUrls);
               const currentIndex = validImages.length > 0 ? (currentImageIndex[hotel.hotelId] || 0) % validImages.length : 0;
               const currentImage = validImages[currentIndex] || null;
 

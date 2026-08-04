@@ -11,11 +11,13 @@ import Button from "../component/ui/Button";
 import Badge from "../component/ui/Badge";
 import StarRating from "../component/ui/StarRating";
 import { resolveImageUrl } from "../component/safeImage";
+import useHotelImages from "../component/useHotelImages";
 
 export default function HotelsPage() {
   const [hotels, setHotels] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const { getLatestHotelImage } = useHotelImages();
 
   useEffect(() => {
     axios
@@ -68,7 +70,8 @@ export default function HotelsPage() {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {hotels.map((hotel) => {
-            const imgUrl = hotel.images?.length > 0 ? resolveImageUrl(hotel.images[hotel.images.length - 1].url) : null;
+            const hotelImage = getLatestHotelImage(hotel.hotelId);
+            const imgUrl = hotelImage?.url ? resolveImageUrl(hotelImage.url) : null;
             return (
               <div
                 key={hotel.hotelId}
