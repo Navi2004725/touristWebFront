@@ -3,25 +3,30 @@ import { resolveImageUrl } from "./safeImage";
 import { FaTrash } from "react-icons/fa";
 import toast from "react-hot-toast";
 import axios from "axios";
+import { useEffect, useState } from "react";
 
 export default function RoomImagesView({ images, onClose, roomId }) {
+  const [visibleImages, setVisibleImages] = useState(images || []);
+
+  useEffect(() => {
+    setVisibleImages(images || []);
+  }, [images]);
+
   const handleImageDelete = async (imageId, roomId) => {
     if (!window.confirm("Are you sure you want to delete this image?")) return;
     try {
-      await axios
-        .delete(import.meta.env.VITE_BACKEND_URL + `/rooms/deleteRoomImage/${imageId}/${roomId}`, {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-          },
-        })
-        .then((res) => {
-          if (res.status === 200) {
-            toast.success("Image deleted successfully");
-            window.location.reload();
-          } else {
-            toast.error("Failed to delete image");
-          }
-        });
+      const res = await axios.delete(import.meta.env.VITE_BACKEND_URL + `/rooms/deleteRoomImage/${imageId}/${roomId}`, {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      });
+
+      if (res.status === 200) {
+        toast.success("Image deleted successfully");
+        setVisibleImages((prev) => prev.filter((img) => img.imageId !== imageId));
+      } else {
+        toast.error("Failed to delete image");
+      }
     } catch (err) {
       console.error(err);
       toast.error("Failed to delete image");
@@ -38,13 +43,13 @@ export default function RoomImagesView({ images, onClose, roomId }) {
 
         <div className="p-6 border-b border-slate-100">
           <h2 className="font-display text-xl font-bold text-slate-900">Room Images</h2>
-          <p className="text-sm text-slate-500 mt-0.5">{images.length} image(s)</p>
+          <p className="text-sm text-slate-500 mt-0.5">{visibleImages.length} image(s)</p>
         </div>
 
         <div className="p-6 overflow-y-auto max-h-[calc(90vh-100px)] custom-scrollbar">
-          {images.length > 0 ? (
+          {visibleImages.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {images.map((hotelImage, index) => {
+              {visibleImages.map((hotelImage, index) => {
                 const src = resolveImageUrl(hotelImage.url);
                 return (
                   <div key={`${roomId}-${index}`} className="relative group rounded-xl overflow-hidden shadow-sm border border-slate-100">
