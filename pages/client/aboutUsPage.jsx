@@ -27,7 +27,7 @@ export default function AboutUsPage() {
             </p>
           </div>
           <div className="relative rounded-2xl overflow-hidden shadow-xl aspect-[4/3]">
-            <img src="public\landscape.jpg" alt="Sri Lanka landscape" className="w-full h-full object-cover" />
+            <img src="landscape.jpg" alt="Sri Lanka landscape" className="w-full h-full object-cover" />
           </div>
         </div>
       </section>
