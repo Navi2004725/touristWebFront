@@ -9,7 +9,7 @@ export default function RoomImagesView({ images, onClose, roomId }) {
     if (!window.confirm("Are you sure you want to delete this image?")) return;
     try {
       await axios
-        .delete(import.meta.env.VITE_BACKEND_URL + `/rooms/${image.imageId}/${roomId}/dltrmimg`, {
+        .delete(import.meta.env.VITE_BACKEND_URL + `/rooms/deleteRoomImage/${image.imageId}/${roomId}`, {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,
           },
