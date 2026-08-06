@@ -5,11 +5,11 @@ import toast from "react-hot-toast";
 import axios from "axios";
 
 export default function RoomImagesView({ images, onClose, roomId }) {
-  const handleImageDelete = async (image, roomId) => {
+  const handleImageDelete = async (imageId, roomId) => {
     if (!window.confirm("Are you sure you want to delete this image?")) return;
     try {
       await axios
-        .delete(import.meta.env.VITE_BACKEND_URL + `/rooms/deleteRoomImage/${image.imageId}/${roomId}`, {
+        .delete(import.meta.env.VITE_BACKEND_URL + `/rooms/deleteRoomImage/${imageId}/${roomId}`, {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,
           },
@@ -59,7 +59,7 @@ export default function RoomImagesView({ images, onClose, roomId }) {
                     <div className="absolute top-2 left-2 bg-black/60 text-white text-xs px-2 py-0.5 rounded-full">{index + 1}</div>
                     <div
                       className="absolute top-2 right-2  bg-red-50 hover:text-red-600 hover:bg-red-50 cursor-pointer text-xs px-2 py-0.5 rounded-full"
-                      onClick={() => handleImageDelete(hotelImage, roomId)}>
+                      onClick={() => handleImageDelete(hotelImage.imageId, roomId)}>
                       <FaTrash />
                     </div>
                   </div>
