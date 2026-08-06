@@ -1,6 +1,7 @@
 import { GiCancel } from "react-icons/gi";
 import { resolveImageUrl } from "./safeImage";
 import { FaTrash } from "react-icons/fa";
+import toast from "react-hot-toast";
 import axios from "axios";
 
 export default function RoomImagesView({ images, onClose, roomId }) {
