@@ -57,7 +57,7 @@ export default function RoomImagesView({ images, onClose, roomId }) {
                     />
                     <div className="absolute top-2 left-2 bg-black/60 text-white text-xs px-2 py-0.5 rounded-full">{index + 1}</div>
                     <div
-                      className="absolute top-2 right-2 text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer text-xs px-2 py-0.5 rounded-full"
+                      className="absolute top-2 right-2  bg-black/60 text-white hover:text-red-600 hover:bg-red-50 cursor-pointer text-xs px-2 py-0.5 rounded-full"
                       onClick={() => handleImageDelete(hotelImage, roomId)}>
                       <FaTrash />
                     </div>
