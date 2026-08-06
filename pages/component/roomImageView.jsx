@@ -1,11 +1,37 @@
 import { GiCancel } from "react-icons/gi";
 import { resolveImageUrl } from "./safeImage";
+import { FaTrash } from "react-icons/fa";
+import axios from "axios";
 
 export default function RoomImagesView({ images, onClose, roomId }) {
+  const handleImageDelete = async (image, roomId) => {
+    if (!window.confirm("Are you sure you want to delete this image?")) return;
+    try {
+      await axios
+        .delete(import.meta.env.VITE_BACKEND_URL + `/rooms/${image.imageId}/${roomId}/dltrmimg`, {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+        })
+        .then((res) => {
+          if (res.status === 200) {
+            toast.success("Image deleted successfully");
+            window.location.reload();
+          } else {
+            toast.error("Failed to delete image");
+          }
+        });
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to delete image");
+    }
+  };
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex justify-center items-center p-4" onClick={onClose}>
       <div className="w-full max-w-5xl max-h-[90vh] bg-white rounded-2xl shadow-2xl relative overflow-hidden" onClick={(e) => e.stopPropagation()}>
-        <button className="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/90 text-slate-600 hover:text-red-600 hover:bg-red-50 shadow transition-colors cursor-pointer" onClick={onClose}>
+        <button
+          className="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/90 text-slate-600 hover:text-red-600 hover:bg-red-50 shadow transition-colors cursor-pointer"
+          onClick={onClose}>
           <GiCancel size={20} />
         </button>
 
@@ -21,8 +47,20 @@ export default function RoomImagesView({ images, onClose, roomId }) {
                 const src = resolveImageUrl(hotelImage.url);
                 return (
                   <div key={`${roomId}-${index}`} className="relative group rounded-xl overflow-hidden shadow-sm border border-slate-100">
-                    <img src={src} alt={`Room ${index + 1}`} className="w-full aspect-[4/3] object-cover group-hover:scale-105 transition-transform duration-300" onError={(e) => { e.target.style.display = "none"; }} />
+                    <img
+                      src={src}
+                      alt={`Room ${index + 1}`}
+                      className="w-full aspect-[4/3] object-cover group-hover:scale-105 transition-transform duration-300"
+                      onError={(e) => {
+                        e.target.style.display = "none";
+                      }}
+                    />
                     <div className="absolute top-2 left-2 bg-black/60 text-white text-xs px-2 py-0.5 rounded-full">{index + 1}</div>
+                    <div
+                      className="absolute top-2 right-2 text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer text-xs px-2 py-0.5 rounded-full"
+                      onClick={() => handleImageDelete(hotelImage, roomId)}>
+                      <FaTrash />
+                    </div>
                   </div>
                 );
               })}
